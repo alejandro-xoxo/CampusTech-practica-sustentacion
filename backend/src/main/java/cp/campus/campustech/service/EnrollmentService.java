@@ -21,6 +21,8 @@ import java.util.List;
 @Service
 public class EnrollmentService {
     private static final ZoneId COLOMBIA = ZoneId.of("America/Bogota");
+    // EJERCICIO 13: horas mínimas antes del taller para poder cancelar.
+    private static final int CANCEL_LIMIT_HOURS = 24;
 
     private final EnrollmentRepository enrollmentRepository;
     private final UserRepository userRepository;
@@ -65,6 +67,12 @@ public class EnrollmentService {
         Workshop workshop = lockWorkshop(workshopId);
         if (workshop.getStatus() != WorkshopStatus.PROGRAMADO) {
             throw new BusinessRuleException("Solo puedes cancelar la inscripción de un taller programado.");
+        }
+        // EJERCICIO 13: después del límite ya no se puede cancelar: 409.
+        LocalDateTime limit = workshop.getScheduledAt().minusHours(CANCEL_LIMIT_HOURS);
+        if (LocalDateTime.now(COLOMBIA).isAfter(limit)) {
+            throw new BusinessRuleException("Solo puedes cancelar hasta " + CANCEL_LIMIT_HOURS
+                    + " horas antes del taller.");
         }
 
         User user = findUser(userEmail);
