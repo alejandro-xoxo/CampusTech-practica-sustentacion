@@ -19,7 +19,9 @@ public interface WorkshopRepository extends JpaRepository<Workshop, Long> {
 
     List<Workshop> findByStatus(WorkshopStatus status);
 
-    List<Workshop> findByCategory(String category);
+    // EJERCICIO 20: IgnoreCase compara sin importar mayúsculas.
+    List<Workshop> findByCategoryIgnoreCase(String category);
 
-    List<Workshop> findByStatusAndCategory(WorkshopStatus status, String category);
+    // EJERCICIO 20: IgnoreCase se aplica a la categoría; el estado es un enum y se compara igual que antes.
+    List<Workshop> findByStatusAndCategoryIgnoreCase(WorkshopStatus status, String category);
 }

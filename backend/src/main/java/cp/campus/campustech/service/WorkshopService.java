@@ -28,13 +28,20 @@ public class WorkshopService {
 
     public List<WorkshopResponse> findAll(WorkshopStatus status, String category) {
         List<Workshop> workshops;
+        // EJERCICIO 20: quita espacios. Si queda vacío, es como si no hubiera filtro.
+        if (category != null) {
+            category = category.trim();
+            if (category.isEmpty()) {
+                category = null;
+            }
+        }
 
         if (status != null && category != null) {
-            workshops = workshopRepository.findByStatusAndCategory(status, category);
+            workshops = workshopRepository.findByStatusAndCategoryIgnoreCase(status, category); // EJERCICIO 20
         } else if (status != null) {
             workshops = workshopRepository.findByStatus(status);
         } else if (category != null) {
-            workshops = workshopRepository.findByCategory(category);
+            workshops = workshopRepository.findByCategoryIgnoreCase(category); // EJERCICIO 20
         } else {
             workshops = workshopRepository.findAll();
         }
