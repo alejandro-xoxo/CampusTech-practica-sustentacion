@@ -1,4 +1,4 @@
-> **Repo de práctica para la sustentación.** Las soluciones de los 5 ejercicios están en [EJERCICIOS.md](EJERCICIOS.md), cada una con su etiqueta (`ejercicio-1` a `ejercicio-5`).
+> **Repo de práctica para la sustentación.** Las soluciones de los 14 ejercicios están en [EJERCICIOS.md](EJERCICIOS.md), cada una con su etiqueta (`ejercicio-1` a `ejercicio-14`).
 
 # CampusTech_mentorship
 
