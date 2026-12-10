@@ -63,6 +63,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/users").hasRole("ADMIN")
                         // Enrollments (the most specific routes go first)
                         .requestMatchers(HttpMethod.GET, "/api/workshops/*/enrollments").hasRole("ADMIN")
+                        // EJERCICIO 18: el ADMIN quita a un inscrito.
+                        .requestMatchers(HttpMethod.DELETE, "/api/workshops/*/enrollments/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/workshops/*/enroll").hasRole("USER")
                         .requestMatchers(HttpMethod.DELETE, "/api/workshops/*/enroll").hasRole("USER")
                         .requestMatchers(HttpMethod.GET, "/api/enrollments/my").hasRole("USER")

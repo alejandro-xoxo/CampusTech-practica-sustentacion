@@ -92,6 +92,20 @@ public class EnrollmentService {
                 .toList();
     }
 
+    // EJERCICIO 18: el ADMIN quita a un usuario de un taller.
+    // Bloquea el taller como cancel, para que nadie tome el cupo a la mitad.
+    @Transactional
+    public void removeAttendee(Long workshopId, Long userId) {
+        Workshop workshop = lockWorkshop(workshopId);
+        if (workshop.getStatus() != WorkshopStatus.PROGRAMADO) {
+            throw new BusinessRuleException("Solo puedes quitar inscritos de un taller programado.");
+        }
+        Enrollment enrollment = enrollmentRepository.findByUserIdAndWorkshopId(userId, workshopId)
+                .orElseThrow(() -> new ResourceNotFoundException("Ese usuario no está inscrito en este taller."));
+        enrollmentRepository.delete(enrollment);
+        enrollmentRepository.flush();
+    }
+
     private Workshop lockWorkshop(Long workshopId) {
         return workshopRepository.findByIdForUpdate(workshopId)
                 .orElseThrow(() -> new ResourceNotFoundException("El taller solicitado no existe."));
