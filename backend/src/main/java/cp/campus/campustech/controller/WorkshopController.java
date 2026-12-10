@@ -44,6 +44,19 @@ public class WorkshopController {
         return ResponseEntity.ok(workshopService.findAll(status, category));
     }
 
+    // EJERCICIO 3: próximos talleres. GET /api/workshops/upcoming, ADMIN y USER.
+    @GetMapping("/upcoming")
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @Operation(summary = "Upcoming workshops",
+            description = "Scheduled workshops that have not started yet, soonest first.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Upcoming workshops"),
+            @ApiResponse(responseCode = "401", description = "Unauthenticated")
+    })
+    public ResponseEntity<List<WorkshopResponse>> upcoming() {
+        return ResponseEntity.ok(workshopService.findUpcoming());
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
     @Operation(summary = "Get workshop by ID",
