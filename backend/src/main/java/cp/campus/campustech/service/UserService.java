@@ -1,5 +1,6 @@
 package cp.campus.campustech.service;
 
+import cp.campus.campustech.dto.ChangePasswordRequest;
 import cp.campus.campustech.dto.CreateUserRequest;
 import cp.campus.campustech.dto.UserResponse;
 import cp.campus.campustech.exception.BusinessRuleException;
@@ -72,5 +73,18 @@ public class UserService {
             // Two simultaneous requests with the same email: the unique constraint keeps only one.
             throw new BusinessRuleException(DUPLICATE_EMAIL_MESSAGE);
         }
+    }
+
+    // EJERCICIO 14: cambiar mi contraseña.
+    // matches compara lo que escribió el usuario con el hash guardado (BCrypt no se descifra).
+    // No hace falta save: dentro de @Transactional, JPA guarda solo los cambios de la entidad.
+    @Transactional
+    public void changePassword(String email, ChangePasswordRequest request) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró el usuario de la sesión."));
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw new BusinessRuleException("La contraseña actual no es correcta.");
+        }
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
     }
 }

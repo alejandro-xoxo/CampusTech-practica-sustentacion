@@ -68,6 +68,8 @@ public class SecurityConfig {
                         // EJERCICIO 7: ver un usuario por id, solo ADMIN. Si fuera antes de /me,
                         // un USER recibiría 403 en su propio perfil: el orden importa.
                         .requestMatchers(HttpMethod.GET, "/api/users/*").hasRole("ADMIN")
+                        // EJERCICIO 14: cambiar mi contraseña, cualquier rol.
+                        .requestMatchers(HttpMethod.PATCH, "/api/users/me/password").hasAnyRole("ADMIN", "USER")
                         // Enrollments (the most specific routes go first)
                         .requestMatchers(HttpMethod.GET, "/api/workshops/*/enrollments").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/workshops/*/enroll").hasRole("USER")

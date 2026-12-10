@@ -1,6 +1,7 @@
 package cp.campus.campustech.controller;
 
 import cp.campus.campustech.dto.ApiErrorResponse;
+import cp.campus.campustech.dto.ChangePasswordRequest;
 import cp.campus.campustech.dto.CreateUserRequest;
 import cp.campus.campustech.dto.UserResponse;
 import cp.campus.campustech.service.UserService;
@@ -16,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -97,5 +99,26 @@ public class UserController {
     })
     public ResponseEntity<UserResponse> createUser(@Valid @RequestBody CreateUserRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(request));
+    }
+
+    // EJERCICIO 14: cambiar mi contraseña. PATCH /api/users/me/password, ADMIN y USER, 204.
+    // El token sigue sirviendo hasta que venza: el servidor es STATELESS y no guarda sesiones.
+    @PatchMapping("/me/password")
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @Operation(summary = "Change my password",
+            description = "Checks the current password and stores the new one encrypted with BCrypt.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Password changed"),
+            @ApiResponse(responseCode = "400", description = "Invalid new password",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Missing or invalid token",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "409", description = "The current password is wrong",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request,
+                                               Authentication authentication) {
+        userService.changePassword(authentication.getName(), request);
+        return ResponseEntity.noContent().build();
     }
 }

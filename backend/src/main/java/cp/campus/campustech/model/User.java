@@ -58,4 +58,9 @@ public class User {
     public Role getRole() {
         return role;
     }
+
+    // EJERCICIO 14: para cambiar la contraseña. Siempre recibe el hash, nunca la contraseña real.
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
 }
