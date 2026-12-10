@@ -22,4 +22,7 @@ public interface WorkshopRepository extends JpaRepository<Workshop, Long> {
     List<Workshop> findByCategory(String category);
 
     List<Workshop> findByStatusAndCategory(WorkshopStatus status, String category);
+
+    // EJERCICIO 9: countBy cuenta en la base sin traer las filas.
+    long countByStatus(WorkshopStatus status);
 }

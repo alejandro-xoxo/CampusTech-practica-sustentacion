@@ -3,6 +3,7 @@ package cp.campus.campustech.controller;
 import cp.campus.campustech.dto.WorkshopRequest;
 import cp.campus.campustech.dto.WorkshopResponse;
 import cp.campus.campustech.dto.WorkshopStatusRequest;
+import cp.campus.campustech.dto.WorkshopSummaryResponse;
 import cp.campus.campustech.model.WorkshopStatus;
 import cp.campus.campustech.service.WorkshopService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,6 +43,19 @@ public class WorkshopController {
             @RequestParam(required = false) WorkshopStatus status,
             @RequestParam(required = false) String category) {
         return ResponseEntity.ok(workshopService.findAll(status, category));
+    }
+
+    // EJERCICIO 9: resumen por estado. GET /api/workshops/summary, solo ADMIN.
+    @GetMapping("/summary")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Workshop summary", description = "ADMIN only. Number of workshops in each status.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Summary"),
+            @ApiResponse(responseCode = "401", description = "Unauthenticated"),
+            @ApiResponse(responseCode = "403", description = "ADMIN only")
+    })
+    public ResponseEntity<WorkshopSummaryResponse> summary() {
+        return ResponseEntity.ok(workshopService.summary());
     }
 
     @GetMapping("/{id}")
