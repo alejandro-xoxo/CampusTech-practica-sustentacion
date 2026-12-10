@@ -58,6 +58,7 @@ public class WorkshopService {
                 request.getScheduledAt(),
                 request.getMaxCapacity()
         );
+        workshop.setLocation(request.getLocation()); // EJERCICIO 5
         return toResponse(workshopRepository.save(workshop));
     }
 
@@ -75,6 +76,7 @@ public class WorkshopService {
         workshop.setCategory(request.getCategory());
         workshop.setScheduledAt(request.getScheduledAt());
         workshop.setMaxCapacity(request.getMaxCapacity());
+        workshop.setLocation(request.getLocation()); // EJERCICIO 5
 
         return toResponse(workshop, enrolled);
     }
@@ -100,7 +102,8 @@ public class WorkshopService {
         int available = (int) Math.max(0, w.getMaxCapacity() - enrolled);
         return new WorkshopResponse(
                 w.getId(), w.getTitle(), w.getDescription(), w.getMentorName(),
-                w.getCategory(), w.getScheduledAt(), w.getMaxCapacity(), available, w.getStatus()
+                w.getCategory(), w.getScheduledAt(), w.getMaxCapacity(), available, w.getStatus(),
+                w.getLocation() // EJERCICIO 5
         );
     }
 }

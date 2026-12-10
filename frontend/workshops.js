@@ -90,6 +90,7 @@ function renderCard(w) {
       <dl class="workshop-card__meta">
         <dt>Mentor</dt><dd>${esc(w.mentorName)}</dd>
         <dt>Categoría</dt><dd>${esc(w.category)}</dd>
+        <dt>Lugar</dt><dd>${esc(w.location || "Por definir")}</dd>
         <dt>Fecha</dt><dd>${esc(formatDate(w.scheduledAt))}</dd>
         <dt>Capacidad</dt><dd>${esc(w.maxCapacity)}</dd>
         <dt>Cupos disponibles</dt><dd>${spotsText}</dd>
@@ -123,6 +124,7 @@ function renderDetail(w) {
       <dl class="workshop-card__meta">
         <dt>Mentor</dt><dd>${esc(w.mentorName)}</dd>
         <dt>Categoría</dt><dd>${esc(w.category)}</dd>
+        <dt>Lugar</dt><dd>${esc(w.location || "Por definir")}</dd>
         <dt>Fecha</dt><dd>${esc(formatDate(w.scheduledAt))}</dd>
         <dt>Capacidad máxima</dt><dd>${esc(w.maxCapacity)}</dd>
         <dt>Cupos disponibles</dt><dd>${esc(w.availableSpots)}</dd>
@@ -143,6 +145,7 @@ function renderForm(workshop = null) {
     form.querySelector("[name=description]").value = workshop?.description ?? "";
     form.querySelector("[name=mentorName]").value = workshop?.mentorName ?? "";
     form.querySelector("[name=category]").value = workshop?.category ?? "";
+    form.querySelector("[name=location]").value = workshop?.location ?? ""; // EJERCICIO 5
     form.querySelector("[name=scheduledAt]").value = workshop?.scheduledAt
         ? workshop.scheduledAt.slice(0, 16)
         : "";
@@ -233,6 +236,7 @@ async function handleFormSubmit(e) {
         description: form.querySelector("[name=description]").value.trim(),
         mentorName: form.querySelector("[name=mentorName]").value.trim(),
         category: form.querySelector("[name=category]").value.trim(),
+        location: form.querySelector("[name=location]").value.trim() || null, // EJERCICIO 5
         scheduledAt: form.querySelector("[name=scheduledAt]").value,
         maxCapacity: Number(form.querySelector("[name=maxCapacity]").value),
     };
@@ -356,6 +360,8 @@ function renderWorkshopsSection(container) {
           <label>Descripción<textarea name="description" required maxlength="2000"></textarea></label>
           <label>Mentor<input name="mentorName" type="text" required maxlength="120" /></label>
           <label>Categoría<input name="category" type="text" required maxlength="100" /></label>
+          <!-- EJERCICIO 5: lugar del taller, opcional -->
+          <label>Lugar (opcional)<input name="location" type="text" maxlength="200" placeholder="Salón 3 o enlace de la reunión" /></label>
           <label>Fecha y hora<input name="scheduledAt" type="datetime-local" required /></label>
           <label>Capacidad máxima<input name="maxCapacity" type="number" min="1" required /></label>
           <p id="form-error" class="error-msg"></p>
