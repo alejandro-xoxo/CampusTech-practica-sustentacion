@@ -131,4 +131,21 @@ public class WorkshopController {
                                                          @Valid @RequestBody WorkshopStatusRequest request) {
         return ResponseEntity.ok(workshopService.updateStatus(id, request.getStatus()));
     }
+
+    // EJERCICIO 4: eliminar un taller sin inscritos. DELETE /api/workshops/{id}, solo ADMIN.
+    // noContent() responde 204: se hizo, pero no hay nada que devolver.
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Delete workshop", description = "ADMIN only. Only workshops without enrollments.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Workshop deleted"),
+            @ApiResponse(responseCode = "401", description = "Unauthenticated"),
+            @ApiResponse(responseCode = "403", description = "ADMIN only"),
+            @ApiResponse(responseCode = "404", description = "Workshop not found"),
+            @ApiResponse(responseCode = "409", description = "The workshop has enrollments")
+    })
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        workshopService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }
