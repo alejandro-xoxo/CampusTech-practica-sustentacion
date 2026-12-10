@@ -96,7 +96,9 @@ public class WorkshopController {
             @ApiResponse(responseCode = "400", description = "Invalid status value"),
             @ApiResponse(responseCode = "401", description = "Unauthenticated"),
             @ApiResponse(responseCode = "403", description = "ADMIN only"),
-            @ApiResponse(responseCode = "404", description = "Workshop not found")
+            @ApiResponse(responseCode = "404", description = "Workshop not found"),
+            // EJERCICIO 19: la respuesta nueva.
+            @ApiResponse(responseCode = "409", description = "Workshop is FINALIZADO or CANCELADO")
     })
     public ResponseEntity<WorkshopResponse> updateStatus(@PathVariable Long id,
                                                          @Valid @RequestBody WorkshopStatusRequest request) {

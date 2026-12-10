@@ -82,6 +82,11 @@ public class WorkshopService {
     @Transactional
     public WorkshopResponse updateStatus(Long id, WorkshopStatus newStatus) {
         Workshop workshop = lockWorkshop(id);
+        // EJERCICIO 19: FINALIZADO y CANCELADO son estados finales: de ahí ya no se sale.
+        if (workshop.getStatus() == WorkshopStatus.FINALIZADO
+                || workshop.getStatus() == WorkshopStatus.CANCELADO) {
+            throw new BusinessRuleException("Un taller " + workshop.getStatus() + " ya no puede cambiar de estado.");
+        }
         workshop.setStatus(newStatus);
         return toResponse(workshop);
     }
