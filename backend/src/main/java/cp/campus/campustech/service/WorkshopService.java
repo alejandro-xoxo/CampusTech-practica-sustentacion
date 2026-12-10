@@ -42,6 +42,14 @@ public class WorkshopService {
         return workshops.stream().map(this::toResponse).toList();
     }
 
+    // EJERCICIO 1: buscar talleres por mentor. Reutiliza toResponse, que ya calcula los cupos.
+    public List<WorkshopResponse> searchByMentor(String mentor) {
+        return workshopRepository.findByMentorNameContainingIgnoreCase(mentor.trim())
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     public WorkshopResponse findById(Long id) {
         Workshop workshop = workshopRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
