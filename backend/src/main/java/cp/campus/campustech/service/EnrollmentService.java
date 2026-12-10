@@ -21,6 +21,8 @@ import java.util.List;
 @Service
 public class EnrollmentService {
     private static final ZoneId COLOMBIA = ZoneId.of("America/Bogota");
+    // EJERCICIO 10: máximo de inscripciones en talleres programados por usuario.
+    private static final int MAX_ACTIVE_ENROLLMENTS = 3;
 
     private final EnrollmentRepository enrollmentRepository;
     private final UserRepository userRepository;
@@ -47,6 +49,12 @@ public class EnrollmentService {
         User user = findUser(userEmail);
         if (enrollmentRepository.existsByUserIdAndWorkshopId(user.getId(), workshopId)) {
             throw new BusinessRuleException("Ya estás inscrito en este taller.");
+        }
+        // EJERCICIO 10: regla nueva, va con las demás y también responde 409.
+        if (enrollmentRepository.countByUserIdAndWorkshopStatus(user.getId(), WorkshopStatus.PROGRAMADO)
+                >= MAX_ACTIVE_ENROLLMENTS) {
+            throw new BusinessRuleException("Ya tienes " + MAX_ACTIVE_ENROLLMENTS
+                    + " inscripciones activas. Cancela una para inscribirte en otro taller.");
         }
         if (enrollmentRepository.countByWorkshopId(workshopId) >= workshop.getMaxCapacity()) {
             throw new BusinessRuleException("El taller ya no tiene cupos disponibles.");
