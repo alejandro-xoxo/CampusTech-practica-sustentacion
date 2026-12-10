@@ -2,6 +2,7 @@ package cp.campus.campustech.service;
 
 import cp.campus.campustech.dto.WorkshopRequest;
 import cp.campus.campustech.dto.WorkshopResponse;
+import cp.campus.campustech.dto.WorkshopSummaryResponse;
 import cp.campus.campustech.exception.BusinessRuleException;
 import cp.campus.campustech.model.Workshop;
 import cp.campus.campustech.model.WorkshopStatus;
@@ -73,6 +74,17 @@ public class WorkshopService {
                 .map(this::toResponse)
                 .filter(workshop -> workshop.getAvailableSpots() > 0)
                 .toList();
+    }
+
+    // EJERCICIO 9: resumen del catálogo. count() ya viene con JpaRepository.
+    public WorkshopSummaryResponse summary() {
+        return new WorkshopSummaryResponse(
+                workshopRepository.count(),
+                workshopRepository.countByStatus(WorkshopStatus.PROGRAMADO),
+                workshopRepository.countByStatus(WorkshopStatus.EN_CURSO),
+                workshopRepository.countByStatus(WorkshopStatus.FINALIZADO),
+                workshopRepository.countByStatus(WorkshopStatus.CANCELADO)
+        );
     }
 
     public WorkshopResponse findById(Long id) {

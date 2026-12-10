@@ -74,6 +74,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/workshops/*/enroll").hasRole("USER")
                         .requestMatchers(HttpMethod.GET, "/api/enrollments/my").hasRole("USER")
                         // Workshops
+                        // EJERCICIO 9: va ANTES de la regla general de GET /api/workshops/*,
+                        // porque Spring usa la primera regla que coincide.
+                        .requestMatchers(HttpMethod.GET, "/api/workshops/summary").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/workshops", "/api/workshops/*").hasAnyRole("ADMIN", "USER")
                         .requestMatchers(HttpMethod.POST, "/api/workshops").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/workshops/*").hasRole("ADMIN")

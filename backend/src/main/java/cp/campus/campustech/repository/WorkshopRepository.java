@@ -28,6 +28,9 @@ public interface WorkshopRepository extends JpaRepository<Workshop, Long> {
     // Containing = LIKE '%texto%'; IgnoreCase = sin importar mayúsculas.
     List<Workshop> findByMentorNameContainingIgnoreCase(String mentorName);
 
+    // EJERCICIO 9: countBy cuenta en la base sin traer las filas.
+    long countByStatus(WorkshopStatus status);
+
     // EJERCICIO 3: próximos talleres. After = fecha mayor que; OrderBy...Asc = del más cercano al más lejano.
     List<Workshop> findByStatusAndScheduledAtAfterOrderByScheduledAtAsc(WorkshopStatus status, LocalDateTime date);
 }
