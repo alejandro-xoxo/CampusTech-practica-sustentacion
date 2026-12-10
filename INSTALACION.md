@@ -341,7 +341,7 @@ El proyecto funciona sin internet: el frontend no carga nada de afuera, Swagger 
    git switch ejercicios-independientes
    ```
 
-   Así tienes en tu computador las 14 soluciones (`git show ejercicio-4` funciona sin internet) y la carpeta `docs` con un documento por ejercicio.
+   Así tienes en tu computador las 21 soluciones (`git show ejercicio-4` funciona sin internet) y la carpeta `docs` con un documento por ejercicio.
 
 3. Descarga todo lo que usa Gradle, también lo de las pruebas. Desde `backend/`:
 
@@ -462,7 +462,7 @@ git config --global user.email "tu-correo@ejemplo.com"
 | Java 21 | `java -version` |
 | El backend arranca sin internet | `./gradlew bootRun --offline` |
 | El frontend abre | `python3 -m http.server 5500 --bind 127.0.0.1` en `frontend/` |
-| Las soluciones están | `git tag` muestra `ejercicio-1` a `ejercicio-14` |
+| Las soluciones están | `git tag` muestra `ejercicio-1` a `ejercicio-21` |
 | Los documentos están | `ls docs` en la rama `ejercicios-independientes` |
 
 ## Resumen: arrancar todo otra vez

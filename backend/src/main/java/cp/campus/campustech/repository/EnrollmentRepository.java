@@ -1,7 +1,6 @@
 package cp.campus.campustech.repository;
 
 import cp.campus.campustech.model.Enrollment;
-import cp.campus.campustech.model.WorkshopStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,9 +12,6 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     boolean existsByUserIdAndWorkshopId(Long userId, Long workshopId);
 
     long countByWorkshopId(Long workshopId);
-
-    // EJERCICIO 10: WorkshopStatus navega por la relación: enrollment.workshop.status.
-    long countByUserIdAndWorkshopStatus(Long userId, WorkshopStatus status);
 
     Optional<Enrollment> findByUserIdAndWorkshopId(Long userId, Long workshopId);
 

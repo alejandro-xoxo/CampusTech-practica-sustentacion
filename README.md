@@ -1,6 +1,6 @@
 > **Instalación en Linux, paso a paso y sin Docker:** [INSTALACION.md](INSTALACION.md).
 
-> **Repo de práctica para la sustentación.** Las soluciones de los 14 ejercicios están en [EJERCICIOS.md](EJERCICIOS.md), cada una con su etiqueta (`ejercicio-1` a `ejercicio-14`).
+> **Repo de práctica para la sustentación.** Los 21 ejercicios resueltos, cada uno independiente y con su documento, están en [EJERCICIOS.md](EJERCICIOS.md).
 
 # CampusTech_mentorship
 

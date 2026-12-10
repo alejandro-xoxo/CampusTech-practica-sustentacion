@@ -33,10 +33,6 @@ public class WorkshopRequest {
     @Positive
     private int maxCapacity;
 
-    // EJERCICIO 5: opcional, máximo 200 caracteres. Si se pasa, responde 400 nombrando location.
-    @Size(max = 200)
-    private String location;
-
     public String getTitle() { return title; }
     public String getDescription() { return description; }
     public String getMentorName() { return mentorName; }
@@ -50,7 +46,4 @@ public class WorkshopRequest {
     public void setCategory(String category) { this.category = category; }
     public void setScheduledAt(LocalDateTime scheduledAt) { this.scheduledAt = scheduledAt; }
     public void setMaxCapacity(int maxCapacity) { this.maxCapacity = maxCapacity; }
-    // EJERCICIO 5
-    public String getLocation() { return location; }
-    public void setLocation(String location) { this.location = location; }
 }

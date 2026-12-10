@@ -21,10 +21,6 @@ import java.util.List;
 @Service
 public class EnrollmentService {
     private static final ZoneId COLOMBIA = ZoneId.of("America/Bogota");
-    // EJERCICIO 10: máximo de inscripciones en talleres programados por usuario.
-    private static final int MAX_ACTIVE_ENROLLMENTS = 3;
-    // EJERCICIO 13: horas mínimas antes del taller para poder cancelar.
-    private static final int CANCEL_LIMIT_HOURS = 24;
 
     private final EnrollmentRepository enrollmentRepository;
     private final UserRepository userRepository;
@@ -52,12 +48,6 @@ public class EnrollmentService {
         if (enrollmentRepository.existsByUserIdAndWorkshopId(user.getId(), workshopId)) {
             throw new BusinessRuleException("Ya estás inscrito en este taller.");
         }
-        // EJERCICIO 10: regla nueva, va con las demás y también responde 409.
-        if (enrollmentRepository.countByUserIdAndWorkshopStatus(user.getId(), WorkshopStatus.PROGRAMADO)
-                >= MAX_ACTIVE_ENROLLMENTS) {
-            throw new BusinessRuleException("Ya tienes " + MAX_ACTIVE_ENROLLMENTS
-                    + " inscripciones activas. Cancela una para inscribirte en otro taller.");
-        }
         if (enrollmentRepository.countByWorkshopId(workshopId) >= workshop.getMaxCapacity()) {
             throw new BusinessRuleException("El taller ya no tiene cupos disponibles.");
         }
@@ -75,12 +65,6 @@ public class EnrollmentService {
         Workshop workshop = lockWorkshop(workshopId);
         if (workshop.getStatus() != WorkshopStatus.PROGRAMADO) {
             throw new BusinessRuleException("Solo puedes cancelar la inscripción de un taller programado.");
-        }
-        // EJERCICIO 13: después del límite ya no se puede cancelar: 409.
-        LocalDateTime limit = workshop.getScheduledAt().minusHours(CANCEL_LIMIT_HOURS);
-        if (LocalDateTime.now(COLOMBIA).isAfter(limit)) {
-            throw new BusinessRuleException("Solo puedes cancelar hasta " + CANCEL_LIMIT_HOURS
-                    + " horas antes del taller.");
         }
 
         User user = findUser(userEmail);

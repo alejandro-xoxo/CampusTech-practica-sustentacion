@@ -15,11 +15,10 @@ public class WorkshopResponse {
     private int maxCapacity;
     private int availableSpots;
     private WorkshopStatus status;
-    private String location; // EJERCICIO 5
 
     public WorkshopResponse(Long id, String title, String description, String mentorName,
                             String category, LocalDateTime scheduledAt, int maxCapacity,
-                            int availableSpots, WorkshopStatus status, String location) {
+                            int availableSpots, WorkshopStatus status) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -29,7 +28,6 @@ public class WorkshopResponse {
         this.maxCapacity = maxCapacity;
         this.availableSpots = availableSpots;
         this.status = status;
-        this.location = location; // EJERCICIO 5
     }
 
     public Long getId() { return id; }
@@ -41,5 +39,4 @@ public class WorkshopResponse {
     public int getMaxCapacity() { return maxCapacity; }
     public int getAvailableSpots() { return availableSpots; }
     public WorkshopStatus getStatus() { return status; }
-    public String getLocation() { return location; } // EJERCICIO 5
 }

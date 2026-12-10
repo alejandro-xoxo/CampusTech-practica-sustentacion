@@ -61,31 +61,16 @@ public class SecurityConfig {
                         .requestMatchers("/error").permitAll()
                         // Users
                         .requestMatchers(HttpMethod.POST, "/api/users").hasRole("ADMIN")
-                        // EJERCICIO 2: listar usuarios, solo ADMIN.
-                        .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
-                        // EJERCICIO 6: mi perfil, para cualquier rol. Va antes de /api/users/* (ejercicio 7).
-                        .requestMatchers(HttpMethod.GET, "/api/users/me").hasAnyRole("ADMIN", "USER")
-                        // EJERCICIO 7: ver un usuario por id, solo ADMIN. Si fuera antes de /me,
-                        // un USER recibiría 403 en su propio perfil: el orden importa.
-                        .requestMatchers(HttpMethod.GET, "/api/users/*").hasRole("ADMIN")
-                        // EJERCICIO 14: cambiar mi contraseña, cualquier rol.
-                        .requestMatchers(HttpMethod.PATCH, "/api/users/me/password").hasAnyRole("ADMIN", "USER")
                         // Enrollments (the most specific routes go first)
                         .requestMatchers(HttpMethod.GET, "/api/workshops/*/enrollments").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/workshops/*/enroll").hasRole("USER")
                         .requestMatchers(HttpMethod.DELETE, "/api/workshops/*/enroll").hasRole("USER")
                         .requestMatchers(HttpMethod.GET, "/api/enrollments/my").hasRole("USER")
                         // Workshops
-                        // EJERCICIO 9: va ANTES de la regla general de GET /api/workshops/*,
-                        // porque Spring usa la primera regla que coincide.
-                        .requestMatchers(HttpMethod.GET, "/api/workshops/summary").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/workshops", "/api/workshops/*").hasAnyRole("ADMIN", "USER")
                         .requestMatchers(HttpMethod.POST, "/api/workshops").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/workshops/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/workshops/*/status").hasRole("ADMIN")
-                        // EJERCICIO 4: eliminar un taller, solo ADMIN. No choca con DELETE /api/workshops/*/enroll,
-                        // porque * es un solo tramo de la ruta.
-                        .requestMatchers(HttpMethod.DELETE, "/api/workshops/*").hasRole("ADMIN")
                         // Any other route needs a valid token.
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
