@@ -60,7 +60,8 @@ public class WorkshopController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Create workshop",
-            description = "ADMIN only. Creates a scheduled workshop with a future date and positive capacity.")
+            // EJERCICIO 21: la documentación dice el límite.
+            description = "ADMIN only. Creates a scheduled workshop with a future date and a capacity from 1 to 100.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Workshop created"),
             @ApiResponse(responseCode = "400", description = "Invalid input"),

@@ -1,6 +1,7 @@
 package cp.campus.campustech.dto;
 
 import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -30,7 +31,9 @@ public class WorkshopRequest {
     @Future
     private LocalDateTime scheduledAt;
 
+    // EJERCICIO 21: entre 1 y 100 cupos. @Positive ya existía; @Max pone el tope.
     @Positive
+    @Max(100)
     private int maxCapacity;
 
     public String getTitle() { return title; }
