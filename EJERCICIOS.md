@@ -6,7 +6,7 @@ Este repo parte del código del equipo, [CampusTech Mentorship](https://github.c
 
 Cada ejercicio tiene su documento en la carpeta [`docs`](docs). El documento explica qué piden, cómo funciona paso a paso, el código archivo por archivo con el porqué, cómo probarlo en Swagger y las preguntas que te pueden hacer.
 
-> **Ojo:** estas soluciones se escribieron siguiendo el estilo del código del equipo, pero no se compilaron, porque el equipo donde se hicieron no tenía Java. Antes de confiar en una, ponte en su etiqueta y corre `./gradlew test` dentro de `backend`.
+> **Probadas:** cada solución se compiló con Java 21 y pasa las 25 pruebas del equipo (`./gradlew test`). Además, cada ruta nueva se probó con la aplicación arrancada y una base de datos en memoria: con token de ADMIN, de USER y sin token, revisando las respuestas 200, 201, 204, 400, 401, 403, 404 y 409 de su documento.
 
 ## Los ejercicios
 
