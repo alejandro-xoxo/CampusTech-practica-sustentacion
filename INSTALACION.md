@@ -323,11 +323,100 @@ Crea una conexión **PostgreSQL** con host `localhost`, puerto `5432`, base `cam
 | `./gradlew: Permission denied` | El archivo perdió el permiso de ejecución | `chmod +x gradlew` |
 | En el navegador, un error de CORS | El frontend no está en el puerto 5500 o se abrió con `file://` | Sírvelo con el comando del paso 6 |
 
+## 11. Para la sustentación sin internet
+
+El proyecto funciona sin internet: el frontend no carga nada de afuera, Swagger viene dentro del backend y PostgreSQL corre en tu computador. Lo único que necesita internet es la **primera vez** que arrancas, porque Gradle descarga su propia versión y todas las librerías del proyecto. Por eso todo esto se hace **antes**, con internet, en el mismo computador donde vas a presentar.
+
+### Con internet, el día anterior
+
+1. Haz completos los pasos 1 a 6 de esta guía en ese computador.
+
+2. Trae también las etiquetas de los ejercicios y la rama con los documentos. Desde la carpeta del repo:
+
+   ```bash
+   git fetch --all --tags
+   ```
+
+   ```bash
+   git switch ejercicios-independientes
+   ```
+
+   Así tienes en tu computador las 14 soluciones (`git show ejercicio-4` funciona sin internet) y la carpeta `docs` con un documento por ejercicio.
+
+3. Descarga todo lo que usa Gradle, también lo de las pruebas. Desde `backend/`:
+
+   ```bash
+   ./gradlew build
+   ```
+
+   `build` compila, corre las 25 pruebas y arma el programa. Al terminar, Gradle y todas las librerías quedan guardados en `~/.gradle`, y no los vuelve a descargar.
+
+4. Si usas DBeaver, conéctate una vez a la base: la primera conexión descarga el driver de PostgreSQL.
+
+5. Si usas VS Code, instala antes la extensión **Live Server**. Si no, usa el servidor de Python del paso 6, que no necesita nada.
+
+### Comprueba sin internet que todo arranca
+
+Apaga el wifi o desconecta el cable, y desde `backend/`:
+
+```bash
+./gradlew bootRun --offline
+```
+
+`--offline` le dice a Gradle que no intente descargar nada y use solo lo que ya tiene guardado. Si arranca y ves `Tomcat started on port 8080`, estás listo.
+
+Prueba también las pruebas sin internet:
+
+```bash
+./gradlew test --offline
+```
+
+Si alguna librería no estaba guardada, Gradle falla con un mensaje que dice `offline mode`. Vuelve a conectarte, repite `./gradlew build` y prueba de nuevo.
+
+### Plan B: el backend sin Gradle
+
+Puedes dejar el backend armado en un solo archivo `.jar`, que corre solo con Java. Con internet, desde `backend/`:
+
+```bash
+./gradlew bootJar
+```
+
+El archivo queda en `build/libs/`. Para verlo:
+
+```bash
+ls build/libs/
+```
+
+El día de la sustentación, desde `backend/` (para que encuentre `application-local.properties`):
+
+```bash
+java -jar build/libs/CampusTech_mentorship-0.0.1-SNAPSHOT.jar
+```
+
+En `build/libs/` también aparece un archivo que termina en `-plain.jar`: ese no sirve para arrancar, usa el otro. Ojo: el `.jar` trae el código del momento en que lo armaste. Si después cambias el código, como al hacer el ejercicio que te pidan, tienes que volver a arrancar con `./gradlew bootRun --offline`.
+
+### Lo que no va a funcionar sin internet
+
+- Los enlaces a GitHub. Usa `git show ejercicio-N` y los documentos de la carpeta `docs`, que ya están en tu computador.
+- Descargar o instalar programas o extensiones.
+- Cualquier dependencia nueva que agregues a `build.gradle` durante la sustentación. Los ejercicios no necesitan ninguna.
+
+### Lista para el día
+
+| Revisa | Comando |
+|---|---|
+| PostgreSQL encendido | `systemctl status postgresql --no-pager` |
+| Java 21 | `java -version` |
+| El backend arranca sin internet | `./gradlew bootRun --offline` |
+| El frontend abre | `python3 -m http.server 5500 --bind 127.0.0.1` en `frontend/` |
+| Las soluciones están | `git tag` muestra `ejercicio-1` a `ejercicio-14` |
+| Los documentos están | `ls docs` en la rama `ejercicios-independientes` |
+
 ## Resumen: arrancar todo otra vez
 
 Cuando ya está instalado, cada vez que quieras trabajar:
 
 1. Comprueba que PostgreSQL está encendido: `systemctl status postgresql --no-pager`.
-2. Terminal 1, el backend: `cd ~/Documents/CampusTech-practica-sustentacion/backend` y luego `./gradlew bootRun`.
+2. Terminal 1, el backend: `cd ~/Documents/CampusTech-practica-sustentacion/backend` y luego `./gradlew bootRun --offline` (o sin `--offline` si tienes internet).
 3. Terminal 2, el frontend: `cd ~/Documents/CampusTech-practica-sustentacion/frontend` y luego `python3 -m http.server 5500 --bind 127.0.0.1`.
 4. Abre `http://127.0.0.1:5500/index.html`.
