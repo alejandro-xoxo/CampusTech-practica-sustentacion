@@ -44,6 +44,22 @@ public class WorkshopController {
         return ResponseEntity.ok(workshopService.findAll(status, category));
     }
 
+    // EJERCICIO 1: buscar talleres por mentor.
+    // GET /api/workshops/search?mentor=ana. Spring prefiere la ruta fija /search antes que /{id}.
+    // El permiso ya existe en SecurityConfig: GET /api/workshops/* es para ADMIN y USER.
+    @GetMapping("/search")
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @Operation(summary = "Search workshops by mentor",
+            description = "Returns the workshops whose mentor name contains the given text, ignoring case.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Matching workshops"),
+            @ApiResponse(responseCode = "400", description = "Missing mentor parameter"),
+            @ApiResponse(responseCode = "401", description = "Unauthenticated")
+    })
+    public ResponseEntity<List<WorkshopResponse>> searchByMentor(@RequestParam String mentor) {
+        return ResponseEntity.ok(workshopService.searchByMentor(mentor));
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
     @Operation(summary = "Get workshop by ID",

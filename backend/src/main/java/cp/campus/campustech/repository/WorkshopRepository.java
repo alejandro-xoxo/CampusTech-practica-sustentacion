@@ -22,4 +22,8 @@ public interface WorkshopRepository extends JpaRepository<Workshop, Long> {
     List<Workshop> findByCategory(String category);
 
     List<Workshop> findByStatusAndCategory(WorkshopStatus status, String category);
+
+    // EJERCICIO 1: buscar talleres por mentor.
+    // Containing = LIKE '%texto%'; IgnoreCase = sin importar mayúsculas.
+    List<Workshop> findByMentorNameContainingIgnoreCase(String mentorName);
 }
