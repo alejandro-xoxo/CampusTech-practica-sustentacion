@@ -77,12 +77,12 @@ git tag -n
 
    ```bash
    git switch -c practica base
+   ```
 
-   Para ejercicios que dependen de otros, por ejemplo el 7, que va después del 6, parte de la etiqueta anterior:
+   Si el ejercicio depende de otro, parte de la etiqueta anterior. Por ejemplo, el 7 va después del 6:
 
    ```bash
    git switch -c practica-7 ejercicio-6
-   ```
    ```
 
 2. Lee solo la fila del ejercicio en la tabla de arriba. Apunta en un papel la ruta, el rol, la respuesta y los errores.
