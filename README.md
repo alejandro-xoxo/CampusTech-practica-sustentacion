@@ -1,3 +1,5 @@
+> **Repo de práctica para la sustentación.** Las soluciones de los 5 ejercicios están en [EJERCICIOS.md](EJERCICIOS.md), cada una con su etiqueta (`ejercicio-1` a `ejercicio-5`).
+
 # CampusTech_mentorship
 
 Plataforma de talleres y mentorías técnicas. El backend es una API REST con Java 21, Spring Boot, Gradle, Spring Data JPA y PostgreSQL. El frontend se sirve por separado y usa HTML, CSS y JavaScript con `fetch`.
