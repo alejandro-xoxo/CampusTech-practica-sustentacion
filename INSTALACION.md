@@ -395,9 +395,62 @@ java -jar build/libs/CampusTech_mentorship-0.0.1-SNAPSHOT.jar
 
 En `build/libs/` también aparece un archivo que termina en `-plain.jar`: ese no sirve para arrancar, usa el otro. Ojo: el `.jar` trae el código del momento en que lo armaste. Si después cambias el código, como al hacer el ejercicio que te pidan, tienes que volver a arrancar con `./gradlew bootRun --offline`.
 
+### Git sin internet
+
+Git guarda todo el historial en tu computador, dentro de la carpeta oculta `.git`. Por eso casi todo funciona sin internet. Solo fallan los comandos que hablan con GitHub.
+
+| Funciona sin internet | Para qué |
+|---|---|
+| `git status` | Ver qué archivos cambiaste |
+| `git diff` | Ver las líneas que cambiaste |
+| `git add .` y `git commit -m "mensaje"` | Guardar tu trabajo en el historial |
+| `git log --oneline` | Ver el historial |
+| `git switch -c feat/mi-funcion` | Crear una rama para tu trabajo |
+| `git switch main` o `git switch --detach base` | Cambiar de rama o de versión |
+| `git show ejercicio-4` | Ver una solución |
+| `git diff ejercicio-4` | Comparar tu trabajo con una solución |
+| `git checkout .` | Borrar lo que no has guardado y empezar de nuevo |
+| `git tag` | Ver las etiquetas de los ejercicios |
+
+| Necesita internet | Qué hacer sin internet |
+|---|---|
+| `git clone` | Clona el repo antes, el día anterior |
+| `git fetch`, `git pull` | Hazlos antes; sin internet usas lo que ya descargaste |
+| `git push` | Haz `git commit` igual: queda guardado en tu computador y lo subes con `git push` cuando vuelvas a tener internet |
+
+Si en la sustentación te piden trabajar en una rama y hacer commit, puedes hacerlo completo sin internet:
+
+```bash
+git switch -c feat/eliminar-taller
+```
+
+```bash
+git add .
+```
+
+```bash
+git commit -m "feat: eliminar un taller sin inscritos"
+```
+
+```bash
+git log --oneline -3
+```
+
+El último comando muestra tu commit arriba de todo: así compruebas que quedó guardado.
+
+Si el computador de la sustentación es otro, configura una sola vez tu nombre y correo para los commits. Esto tampoco necesita internet:
+
+```bash
+git config --global user.name "Tu Nombre"
+```
+
+```bash
+git config --global user.email "tu-correo@ejemplo.com"
+```
+
 ### Lo que no va a funcionar sin internet
 
-- Los enlaces a GitHub. Usa `git show ejercicio-N` y los documentos de la carpeta `docs`, que ya están en tu computador.
+- Los enlaces a GitHub, y `git clone`, `git fetch`, `git pull` y `git push`. Usa `git show ejercicio-N` y los documentos de la carpeta `docs`, que ya están en tu computador.
 - Descargar o instalar programas o extensiones.
 - Cualquier dependencia nueva que agregues a `build.gradle` durante la sustentación. Los ejercicios no necesitan ninguna.
 
