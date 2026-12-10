@@ -40,6 +40,11 @@ public class Workshop {
     @Column(nullable = false, length = 16)
     private WorkshopStatus status;
 
+    // EJERCICIO 5: campo nuevo, opcional. Sin nullable = false: la tabla ya tiene filas y una
+    // columna obligatoria nueva haría fallar el arranque. JPA la crea sola por ddl-auto=update.
+    @Column(length = 200)
+    private String location;
+
     protected Workshop() {
     }
 
@@ -93,4 +98,8 @@ public class Workshop {
     public void setScheduledAt(LocalDateTime scheduledAt) { this.scheduledAt = scheduledAt; }
     public void setMaxCapacity(int maxCapacity) { this.maxCapacity = maxCapacity; }
     public void setStatus(WorkshopStatus status) { this.status = status; }
+
+    // EJERCICIO 5: no se cambia el constructor porque las pruebas lo usan con 6 datos.
+    public String getLocation() { return location; }
+    public void setLocation(String location) { this.location = location; }
 }
