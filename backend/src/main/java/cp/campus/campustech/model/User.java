@@ -58,4 +58,9 @@ public class User {
     public Role getRole() {
         return role;
     }
+
+    // EJERCICIO 15: la entidad no tenía forma de cambiar el rol.
+    public void setRole(Role role) {
+        this.role = role;
+    }
 }

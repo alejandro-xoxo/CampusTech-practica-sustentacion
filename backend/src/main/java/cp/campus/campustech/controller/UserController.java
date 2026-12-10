@@ -1,6 +1,7 @@
 package cp.campus.campustech.controller;
 
 import cp.campus.campustech.dto.ApiErrorResponse;
+import cp.campus.campustech.dto.ChangeRoleRequest;
 import cp.campus.campustech.dto.CreateUserRequest;
 import cp.campus.campustech.dto.UserResponse;
 import cp.campus.campustech.service.UserService;
@@ -14,6 +15,9 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -45,5 +49,23 @@ public class UserController {
     })
     public ResponseEntity<UserResponse> createUser(@Valid @RequestBody CreateUserRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(request));
+    }
+
+    // EJERCICIO 15: cambiar el rol de un usuario. PATCH /api/users/{id}/role, solo ADMIN.
+    @PatchMapping("/{id}/role")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Change user role", description = "ADMIN only. Changes the role of another user.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Role changed"),
+            @ApiResponse(responseCode = "400", description = "Missing or invalid role"),
+            @ApiResponse(responseCode = "401", description = "Missing or invalid token"),
+            @ApiResponse(responseCode = "403", description = "The user is not an ADMIN"),
+            @ApiResponse(responseCode = "404", description = "User not found"),
+            @ApiResponse(responseCode = "409", description = "An ADMIN cannot change their own role")
+    })
+    public ResponseEntity<UserResponse> changeRole(@PathVariable Long id,
+                                                   @Valid @RequestBody ChangeRoleRequest request,
+                                                   Authentication authentication) {
+        return ResponseEntity.ok(userService.changeRole(id, request.role(), authentication.getName()));
     }
 }

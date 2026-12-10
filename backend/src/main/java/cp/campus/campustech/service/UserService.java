@@ -3,6 +3,8 @@ package cp.campus.campustech.service;
 import cp.campus.campustech.dto.CreateUserRequest;
 import cp.campus.campustech.dto.UserResponse;
 import cp.campus.campustech.exception.BusinessRuleException;
+import cp.campus.campustech.exception.ResourceNotFoundException;
+import cp.campus.campustech.model.Role;
 import cp.campus.campustech.model.User;
 import cp.campus.campustech.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -45,5 +47,19 @@ public class UserService {
             // Two simultaneous requests with the same email: the unique constraint keeps only one.
             throw new BusinessRuleException(DUPLICATE_EMAIL_MESSAGE);
         }
+    }
+
+    // EJERCICIO 15: cambiar el rol de un usuario.
+    // El ADMIN no puede cambiar su propio rol: si se quita el ADMIN, se queda sin acceso.
+    @Transactional
+    public UserResponse changeRole(Long id, Role newRole, String adminEmail) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No existe un usuario con id: " + id));
+        if (user.getEmail().equals(adminEmail)) {
+            throw new BusinessRuleException("No puedes cambiar tu propio rol.");
+        }
+        // No hace falta save: dentro de @Transactional, JPA guarda el cambio al terminar.
+        user.setRole(newRole);
+        return UserResponse.from(user);
     }
 }

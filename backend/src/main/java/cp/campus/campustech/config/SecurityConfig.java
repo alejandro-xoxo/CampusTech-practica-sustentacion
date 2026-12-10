@@ -61,6 +61,8 @@ public class SecurityConfig {
                         .requestMatchers("/error").permitAll()
                         // Users
                         .requestMatchers(HttpMethod.POST, "/api/users").hasRole("ADMIN")
+                        // EJERCICIO 15: cambiar el rol, solo ADMIN.
+                        .requestMatchers(HttpMethod.PATCH, "/api/users/*/role").hasRole("ADMIN")
                         // Enrollments (the most specific routes go first)
                         .requestMatchers(HttpMethod.GET, "/api/workshops/*/enrollments").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/workshops/*/enroll").hasRole("USER")
