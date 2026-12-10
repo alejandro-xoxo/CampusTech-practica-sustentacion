@@ -42,6 +42,16 @@ public class WorkshopService {
         return workshops.stream().map(this::toResponse).toList();
     }
 
+    // EJERCICIO 8: talleres con cupo. Los cupos no están en la base (se calculan),
+    // así que se filtra después de convertir a WorkshopResponse.
+    public List<WorkshopResponse> findWithSeats() {
+        return workshopRepository.findByStatus(WorkshopStatus.PROGRAMADO)
+                .stream()
+                .map(this::toResponse)
+                .filter(workshop -> workshop.getAvailableSpots() > 0)
+                .toList();
+    }
+
     public WorkshopResponse findById(Long id) {
         Workshop workshop = workshopRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
