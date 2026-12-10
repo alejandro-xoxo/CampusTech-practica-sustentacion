@@ -1,8 +1,8 @@
 # Práctica para la sustentación
 
-Este repo parte del código del equipo, [CampusTech Mentorship](https://github.com/fcaguileraj7-camp/CampusTech_mentorship) en el commit `7a984fb`, y trae 14 funciones nuevas resueltas, una por ejercicio. Sirve para practicar la sustentación, en la que se pide añadir una función escrita a mano.
+Este repo parte del código del equipo, [CampusTech Mentorship](https://github.com/fcaguileraj7-camp/CampusTech_mentorship) en el commit `7a984fb`, y trae 21 funciones nuevas resueltas, una por ejercicio. Sirve para practicar la sustentación, en la que se pide añadir una función escrita a mano.
 
-**Cada ejercicio es independiente.** Todos parten del código del equipo (etiqueta `base`) y ninguno usa nada de otro: cada uno es, por sí solo, la única función nueva. Por eso la rama `main` no tiene soluciones. Cada solución está en su etiqueta, de `ejercicio-1` a `ejercicio-14`, y cada línea nueva lleva el comentario `// EJERCICIO N`.
+**Cada ejercicio es independiente.** Todos parten del código del equipo (etiqueta `base`) y ninguno usa nada de otro: cada uno es, por sí solo, la única función nueva. Por eso la rama `main` no tiene soluciones. Cada solución está en su etiqueta, de `ejercicio-1` a `ejercicio-21`, y cada línea nueva lleva el comentario `// EJERCICIO N`.
 
 Cada ejercicio tiene su documento en la carpeta [`docs`](docs). El documento explica qué piden, cómo funciona paso a paso, el código archivo por archivo con el porqué, cómo probarlo en Swagger y las preguntas que te pueden hacer.
 
@@ -26,12 +26,20 @@ Cada ejercicio tiene su documento en la carpeta [`docs`](docs). El documento exp
 | 12 | [Talleres entre dos fechas](docs/ejercicio-12-rango-de-fechas.md) | `GET /api/workshops/between?from=2027-01-01T00:00:00&to=2027-03-31T23:59:59` | ADMIN y USER | Ruta nueva que consulta, con parámetros de fecha | Medio |
 | 13 | [Cancelar solo hasta 24 horas antes](docs/ejercicio-13-cancelar-24-horas.md) | `DELETE /api/workshops/{id}/enroll (ya existe)` | Solo USER, como ya está | Regla nueva en una función que ya existe | Medio |
 | 14 | [Cambiar mi contraseña](docs/ejercicio-14-cambiar-contrasena.md) | `PATCH /api/users/me/password` | ADMIN y USER | Ruta nueva que modifica datos, con DTO nuevo | Difícil |
+| 15 | [Cambiar el rol de un usuario](docs/ejercicio-15-cambiar-rol.md) | `PATCH /api/users/{id}/role` | Solo ADMIN | Ruta nueva que modifica datos, con DTO nuevo | Medio |
+| 16 | [Catálogo por páginas](docs/ejercicio-16-catalogo-por-paginas.md) | `GET /api/workshops/page?page=0&size=5` | ADMIN y USER | Ruta nueva que consulta, con paginación | Medio |
+| 17 | [Lista de categorías](docs/ejercicio-17-lista-de-categorias.md) | `GET /api/workshops/categories` | ADMIN y USER | Ruta nueva que consulta, con @Query | Fácil |
+| 18 | [El ADMIN quita a un inscrito](docs/ejercicio-18-quitar-inscrito.md) | `DELETE /api/workshops/{workshopId}/enrollments/{userId}` | Solo ADMIN | Ruta nueva que modifica datos, con dos ids en la ruta | Medio |
+| 19 | [Un taller finalizado o cancelado ya no cambia de estado](docs/ejercicio-19-estados-finales.md) | `PATCH /api/workshops/{id}/status (ya existe)` | Solo ADMIN, como ya está | Regla nueva en una función que ya existe | Fácil |
+| 20 | [Filtrar por categoría sin importar mayúsculas](docs/ejercicio-20-categoria-sin-mayusculas.md) | `GET /api/workshops?category=java (ya existe)` | ADMIN y USER, como ya está | Cambio en una función que ya existe | Fácil |
+| 21 | [Capacidad máxima de 100 cupos](docs/ejercicio-21-capacidad-maxima-100.md) | `POST /api/workshops y PUT /api/workshops/{id} (ya existen)` | Solo ADMIN, como ya está | Validación nueva en un DTO (400) | Fácil |
 
 Hay tres tipos de pedido. Practica al menos uno de cada uno:
 
-- **Ruta nueva que consulta:** 1, 2, 3, 6, 7, 8, 9 y 12.
-- **Regla nueva en una función que ya existe (409):** 10, 11 y 13. No hay que crear rutas: solo encontrar el lugar correcto en el service.
-- **Ruta nueva que modifica datos:** 4 (borrar), 5 (campo nuevo, todas las capas) y 14 (contraseña con BCrypt).
+- **Ruta nueva que consulta:** 1, 2, 3, 6, 7, 8, 9, 12, 16 (por páginas) y 17 (con `@Query`).
+- **Regla nueva en una función que ya existe (409):** 10, 11, 13 y 19. No hay que crear rutas: solo encontrar el lugar correcto en el service.
+- **Ruta nueva que modifica datos:** 4 (borrar), 5 (campo nuevo, todas las capas), 14 (contraseña con BCrypt), 15 (cambiar el rol) y 18 (el ADMIN quita a un inscrito).
+- **Cambiar o validar lo que ya existe:** 20 (renombrar una consulta y arreglar quien la llama) y 21 (una validación que da 400).
 
 ## Cómo ver cada solución
 
