@@ -12,10 +12,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
 public class WorkshopService {
+
+    // EJERCICIO 3: la misma zona horaria que usa EnrollmentService.
+    private static final ZoneId COLOMBIA = ZoneId.of("America/Bogota");
 
     private final WorkshopRepository workshopRepository;
     private final EnrollmentRepository enrollmentRepository;
@@ -45,6 +50,16 @@ public class WorkshopService {
     // EJERCICIO 1: buscar talleres por mentor. Reutiliza toResponse, que ya calcula los cupos.
     public List<WorkshopResponse> searchByMentor(String mentor) {
         return workshopRepository.findByMentorNameContainingIgnoreCase(mentor.trim())
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    // EJERCICIO 3: próximos talleres: programados y con fecha futura, el más cercano primero.
+    public List<WorkshopResponse> findUpcoming() {
+        LocalDateTime now = LocalDateTime.now(COLOMBIA);
+        return workshopRepository
+                .findByStatusAndScheduledAtAfterOrderByScheduledAtAsc(WorkshopStatus.PROGRAMADO, now)
                 .stream()
                 .map(this::toResponse)
                 .toList();

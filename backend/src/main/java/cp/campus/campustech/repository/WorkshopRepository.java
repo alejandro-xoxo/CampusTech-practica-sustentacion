@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,4 +27,7 @@ public interface WorkshopRepository extends JpaRepository<Workshop, Long> {
     // EJERCICIO 1: buscar talleres por mentor.
     // Containing = LIKE '%texto%'; IgnoreCase = sin importar mayúsculas.
     List<Workshop> findByMentorNameContainingIgnoreCase(String mentorName);
+
+    // EJERCICIO 3: próximos talleres. After = fecha mayor que; OrderBy...Asc = del más cercano al más lejano.
+    List<Workshop> findByStatusAndScheduledAtAfterOrderByScheduledAtAsc(WorkshopStatus status, LocalDateTime date);
 }
