@@ -22,4 +22,9 @@ public interface WorkshopRepository extends JpaRepository<Workshop, Long> {
     List<Workshop> findByCategory(String category);
 
     List<Workshop> findByStatusAndCategory(WorkshopStatus status, String category);
+
+    // EJERCICIO 17: @Query con JPQL. distinct quita las repetidas.
+    // JPQL se escribe sobre la entidad (Workshop) y sus atributos, no sobre la tabla.
+    @Query("select distinct w.category from Workshop w order by w.category")
+    List<String> findDistinctCategories();
 }

@@ -42,6 +42,11 @@ public class WorkshopService {
         return workshops.stream().map(this::toResponse).toList();
     }
 
+    // EJERCICIO 17: las categorías que existen, sin repetir y en orden alfabético.
+    public List<String> findCategories() {
+        return workshopRepository.findDistinctCategories();
+    }
+
     public WorkshopResponse findById(Long id) {
         Workshop workshop = workshopRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,

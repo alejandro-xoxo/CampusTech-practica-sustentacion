@@ -44,6 +44,20 @@ public class WorkshopController {
         return ResponseEntity.ok(workshopService.findAll(status, category));
     }
 
+    // EJERCICIO 17: lista de categorías. GET /api/workshops/categories
+    // Spring prefiere la ruta fija /categories antes que /{id}.
+    // El permiso ya existe en SecurityConfig: GET /api/workshops/* es para ADMIN y USER.
+    @GetMapping("/categories")
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @Operation(summary = "List categories", description = "Returns the categories in use, without repeats, in alphabetical order.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Categories"),
+            @ApiResponse(responseCode = "401", description = "Unauthenticated")
+    })
+    public ResponseEntity<List<String>> findCategories() {
+        return ResponseEntity.ok(workshopService.findCategories());
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
     @Operation(summary = "Get workshop by ID",
