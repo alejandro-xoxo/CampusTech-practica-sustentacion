@@ -3,6 +3,7 @@ package cp.campus.campustech.service;
 import cp.campus.campustech.dto.CreateUserRequest;
 import cp.campus.campustech.dto.UserResponse;
 import cp.campus.campustech.exception.BusinessRuleException;
+import cp.campus.campustech.exception.ResourceNotFoundException;
 import cp.campus.campustech.model.User;
 import cp.campus.campustech.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -29,6 +30,14 @@ public class UserService {
      */
     public static String normalizeEmail(String email) {
         return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    // EJERCICIO 6: mi perfil. El correo llega del token, no de la URL.
+    @Transactional(readOnly = true)
+    public UserResponse findByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .map(UserResponse::from)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró el usuario de la sesión."));
     }
 
     @Transactional
