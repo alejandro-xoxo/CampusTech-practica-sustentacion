@@ -31,6 +31,9 @@ public interface WorkshopRepository extends JpaRepository<Workshop, Long> {
     // EJERCICIO 9: countBy cuenta en la base sin traer las filas.
     long countByStatus(WorkshopStatus status);
 
+    // EJERCICIO 11: existsBy devuelve true o false sin traer el taller.
+    boolean existsByTitleIgnoreCaseAndScheduledAt(String title, LocalDateTime scheduledAt);
+
     // EJERCICIO 3: próximos talleres. After = fecha mayor que; OrderBy...Asc = del más cercano al más lejano.
     List<Workshop> findByStatusAndScheduledAtAfterOrderByScheduledAtAsc(WorkshopStatus status, LocalDateTime date);
 }
