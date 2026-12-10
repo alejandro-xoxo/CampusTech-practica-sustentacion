@@ -71,6 +71,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/workshops").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/workshops/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/workshops/*/status").hasRole("ADMIN")
+                        // EJERCICIO 4: eliminar un taller, solo ADMIN. No choca con DELETE /api/workshops/*/enroll,
+                        // porque * es un solo tramo de la ruta.
+                        .requestMatchers(HttpMethod.DELETE, "/api/workshops/*").hasRole("ADMIN")
                         // Any other route needs a valid token.
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

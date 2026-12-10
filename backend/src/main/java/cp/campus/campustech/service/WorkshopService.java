@@ -86,6 +86,17 @@ public class WorkshopService {
         return toResponse(workshop);
     }
 
+    // EJERCICIO 4: eliminar un taller sin inscritos.
+    // lockWorkshop da el 404 y bloquea la fila: nadie puede inscribirse entre contar y borrar.
+    @Transactional
+    public void delete(Long id) {
+        Workshop workshop = lockWorkshop(id);
+        if (enrollmentRepository.countByWorkshopId(id) > 0) {
+            throw new BusinessRuleException("No se puede eliminar un taller que tiene inscritos.");
+        }
+        workshopRepository.delete(workshop);
+    }
+
     private Workshop lockWorkshop(Long id) {
         return workshopRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
