@@ -50,6 +50,11 @@ public class WorkshopService {
     }
 
     public WorkshopResponse create(WorkshopRequest request) {
+        // EJERCICIO 11: no crear dos talleres con el mismo título a la misma hora: 409.
+        if (workshopRepository.existsByTitleIgnoreCaseAndScheduledAt(request.getTitle().trim(),
+                request.getScheduledAt())) {
+            throw new BusinessRuleException("Ya existe un taller con ese título en esa fecha y hora.");
+        }
         Workshop workshop = new Workshop(
                 request.getTitle(),
                 request.getDescription(),

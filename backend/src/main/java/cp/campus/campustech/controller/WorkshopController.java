@@ -65,7 +65,9 @@ public class WorkshopController {
             @ApiResponse(responseCode = "201", description = "Workshop created"),
             @ApiResponse(responseCode = "400", description = "Invalid input"),
             @ApiResponse(responseCode = "401", description = "Unauthenticated"),
-            @ApiResponse(responseCode = "403", description = "ADMIN only")
+            @ApiResponse(responseCode = "403", description = "ADMIN only"),
+            // EJERCICIO 11
+            @ApiResponse(responseCode = "409", description = "Same title already scheduled at that time")
     })
     public ResponseEntity<WorkshopResponse> create(@Valid @RequestBody WorkshopRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(workshopService.create(request));

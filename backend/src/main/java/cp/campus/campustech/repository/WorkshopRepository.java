@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,4 +23,7 @@ public interface WorkshopRepository extends JpaRepository<Workshop, Long> {
     List<Workshop> findByCategory(String category);
 
     List<Workshop> findByStatusAndCategory(WorkshopStatus status, String category);
+
+    // EJERCICIO 11: existsBy devuelve true o false sin traer el taller.
+    boolean existsByTitleIgnoreCaseAndScheduledAt(String title, LocalDateTime scheduledAt);
 }
