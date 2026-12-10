@@ -11,11 +11,13 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -42,6 +44,24 @@ public class WorkshopController {
             @RequestParam(required = false) WorkshopStatus status,
             @RequestParam(required = false) String category) {
         return ResponseEntity.ok(workshopService.findAll(status, category));
+    }
+
+    // EJERCICIO 12: talleres entre dos fechas, ADMIN y USER.
+    // GET /api/workshops/between?from=2027-01-01T00:00:00&to=2027-03-31T23:59:59
+    // @DateTimeFormat le dice a Spring cómo leer la fecha del texto. Si viene mal escrita, 400.
+    @GetMapping("/between")
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @Operation(summary = "Workshops between two dates",
+            description = "Dates in ISO format, for example 2027-01-01T00:00:00. Soonest first.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Workshops in the range"),
+            @ApiResponse(responseCode = "400", description = "Missing, badly written or reversed dates"),
+            @ApiResponse(responseCode = "401", description = "Unauthenticated")
+    })
+    public ResponseEntity<List<WorkshopResponse>> between(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
+        return ResponseEntity.ok(workshopService.findBetween(from, to));
     }
 
     @GetMapping("/{id}")
