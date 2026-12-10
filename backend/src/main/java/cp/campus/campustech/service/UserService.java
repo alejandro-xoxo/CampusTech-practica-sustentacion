@@ -41,6 +41,14 @@ public class UserService {
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró el usuario de la sesión."));
     }
 
+    // EJERCICIO 7: ver un usuario por id. Si no existe, 404.
+    @Transactional(readOnly = true)
+    public UserResponse findById(Long id) {
+        return userRepository.findById(id)
+                .map(UserResponse::from)
+                .orElseThrow(() -> new ResourceNotFoundException("El usuario solicitado no existe."));
+    }
+
     // EJERCICIO 2: listar usuarios. UserResponse nunca incluye el passwordHash.
     @Transactional(readOnly = true)
     public List<UserResponse> findAll() {
