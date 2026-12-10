@@ -1,0 +1,262 @@
+Plataforma de Gestión de Talleres y Mentorías Técnicas ("CampusTech Hub")
+
+Arquitectura: Aplicación Full-Stack desacoplada (API RESTful + Cliente Web Estático).
+
+
+
+Stack Tecnológico:
+
+Backend: Java 21, Spring Boot (3.x / 4.x), Spring Web, Spring Data JPA, Spring Security + JWT, SpringDoc OpenAPI (Swagger), Bean Validation.
+Base de Datos: PostgreSQL o MySQL.
+Frontend: HTML5, CSS3 y JavaScript (Vanilla JS utilizando fetch API).
+Control de Versiones: Git & GitHub.
+
+
+1. Contexto y Objetivo del Sistema
+Desarrollar una plataforma web integral destinada a la administración, publicación e inscripción de talleres prácticos y mentorías técnicas dentro de un entorno académico.
+
+
+
+El sistema debe operar bajo una arquitectura cliente-servidor completamente separada:
+
+Un Backend en Spring Boot encargado de la lógica de negocio, persistencia relacional en MySQL o PostgreSQL, control de acceso basado en roles mediante JWT y exposición de endpoints REST documentados interactivamente con Swagger.
+Un Frontend en HTML, CSS y JS puro que consuma dichos endpoints de manera asíncrona, gestione el ciclo de vida del token de autenticación en el navegador y se comunique con el servidor respetando las políticas CORS configuradas.
+
+
+2. Especificación Detallada de Requerimientos Funcionales
+
+
+2.1. Autenticación y Registro Interno de Usuarios
+Cero registro público: La plataforma no permite que cualquier visitante externo cree una cuenta por sí mismo, ni se aceptará la creación manual de usuarios directamente mediante sentencias SQL o clientes de base de datos (salvo el usuario administrador inicial cargado automáticamente al arrancar la aplicación).
+
+
+Creación de cuentas dentro de la plataforma: Todo nuevo usuario (ya sea con rol USER o ADMIN) debe ser registrado exclusivamente desde el interior de la aplicación web por un administrador previamente autenticado. El frontend debe incluir un formulario en el panel de administración que envíe los datos (nombre, email, password, rol) hacia un endpoint protegido (POST /api/users o POST /api/auth/register) al cual solo tengan acceso tokens con autoridad ROLE_ADMIN.
+
+
+Inicio de sesión (POST /api/auth/login): Cualquier usuario registrado podrá autenticarse mediante correo y contraseña. Ante credenciales válidas, el servidor responderá con un objeto JSON que incluya el token JWT firmado, el tipo de token (Bearer), el correo electrónico, el nombre y el rol asignado.
+
+
+Plantilla de seguridad opcional: Para optimizar los tiempos de configuración de filtros, generación de tokens y estructura de roles, los desarrolladores pueden utilizar de manera opcional el repositorio plantilla iam-starter-kit y adaptarlo a las entidades y reglas de este dominio.
+
+
+2.2. Administración de Talleres y Mentorías (Workshops)
+Creación de talleres (POST /api/workshops — Solo ADMIN): Permite publicar un nuevo taller especificando título, descripción detallada, nombre del mentor, categoría o tecnología (ej. Spring Boot, Bases de Datos, Frontend), fecha y hora de realización, capacidad máxima de asistentes (número entero positivo) y estado inicial (PROGRAMADO).
+
+
+Consulta y filtrado (GET /api/workshops y GET /api/workshops/{id} — ADMIN y USER): Cualquier usuario autenticado puede consultar el listado completo de talleres y ver el detalle de cada uno, visualizando claramente cuántos cupos totales tiene, cuántos cupos disponibles quedan en tiempo real y en qué estado se encuentra (PROGRAMADO, EN_CURSO, FINALIZADO, CANCELADO). Se debe permitir filtrar por estado o categoría.
+
+
+Actualización y cambio de estado (PUT /api/workshops/{id} y PATCH /api/workshops/{id}/status — Solo ADMIN): El administrador puede modificar la información de un taller existente o actualizar su estado operativo. Si un taller pasa a CANCELADO o FINALIZADO, no debe admitir nuevas inscripciones.
+
+
+2.3. Gestión de Inscripciones y Cupos (Enrollments)
+Inscripción a un taller (POST /api/workshops/{workshopId}/enroll — Solo USER): Un estudiante o participante autenticado puede solicitar su cupo en un taller. El sistema debe validar estrictamente que:
+El taller exista y su estado sea PROGRAMADO.
+Existan cupos disponibles (cuposOcupados < capacidadMaxima).
+El usuario no se encuentre ya inscrito en ese mismo taller. Al confirmarse la inscripción, el sistema debe registrar la fecha de inscripción y descontar/actualizar la disponibilidad de cupos de forma atómica.
+
+
+Mis inscripciones y cancelación (GET /api/enrollments/my y DELETE /api/workshops/{workshopId}/enroll — Solo USER): Cada participante puede consultar el historial de talleres a los que se ha inscrito y cancelar su participación siempre que el taller aún no haya iniciado (PROGRAMADO), liberando automáticamente el cupo para otro interesado.
+
+
+Listado de asistentes por taller (GET /api/workshops/{workshopId}/enrollments — Solo ADMIN): El administrador puede consultar la lista exacta de usuarios inscritos en cada taller para control de asistencia.
+
+
+3. Especificación Técnica Obligatoria del Backend
+3.1. Introducción a Spring Boot, Dependencias y Java Beans
+El proyecto debe estructurarse siguiendo una separación estricta de responsabilidades por paquetes: config, controller, dto, exception, model (o entity), repository, security y service.
+
+
+Inyección de dependencias: Todas las dependencias entre componentes (@Service, @Repository, @RestController, filtros de seguridad) deben inyectarse mediante constructor (evitando @Autowired sobre atributos).
+
+
+Configuración de Beans: Se deben declarar explícitamente clases anotadas con @Configuration que expongan métodos @Bean para:
+El codificador de contraseñas (BCryptPasswordEncoder).
+El proveedor de autenticación (AuthenticationProvider) y AuthenticationManager.
+La configuración de CORS (CorsConfigurationSource).
+La personalización de la especificación OpenAPI/Swagger (OpenAPI).
+Un CommandLineRunner (o @PostConstruct) que verifique si existe un administrador por defecto en la base de datos y lo cree automáticamente al iniciar la aplicación para permitir el primer acceso al sistema.
+
+
+3.2. Introducción y Gestión de Bases de Datos mediante JPA
+Entidades y mapeo relacional: Configurar la conexión hacia PostgreSQL o MySQL en application.properties o application.yml. Definir las entidades @Entity (User, Workshop, Enrollment) con llaves primarias autogeneradas (@GeneratedValue(strategy = GenerationType.IDENTITY)), restricciones de columna (nullable = false, unique = true, length) y relaciones bidireccionales o unidireccionales (@ManyToOne, @OneToMany) bien gestionadas para evitar recursión infinita en serialización JSON.
+
+
+Repositorios y transacciones: Extender de JpaRepository implementando consultas derivadas por nombre de método (ej. existsByUserIdAndWorkshopId, findByStatus, countByWorkshopId) y consultas personalizadas con @Query (JPQL) cuando se requiera optimizar la carga de relaciones.
+
+
+Integridad transaccional: Las operaciones que involucran múltiples escrituras o validación de cupos concurrentes (como inscribir o cancelar inscripción) deben estar anotadas con @Transactional en la capa de servicio.
+
+
+3.3. Diseño de API REST y Documentación mediante Swagger
+Estándares REST: Los controladores deben recibir y retornar exclusivamente DTOs (se recomienda el uso de record en Java 21 para los objetos de entrada y salida, nunca exponer directamente las entidades JPA).
+
+
+Semántica HTTP: Utilizar correctamente los códigos de respuesta mediante ResponseEntity: 200 OK para consultas/actualizaciones, 201 Created para creación de usuarios, talleres e inscripciones, 204 No Content para eliminaciones/cancelaciones, 400 Bad Request para datos inválidos, 401 Unauthorized para fallos de token/login, 403 Forbidden para permisos insuficientes, 404 Not Found para recursos inexistentes y 409 Conflict para reglas de negocio violadas (cupo lleno o inscripción duplicada).
+
+
+Swagger / OpenAPI: Integrar springdoc-openapi-starter-webmvc-ui. Cada controlador debe estar documentado con @Tag, cada endpoint con @Operation(summary = ..., description = ...) y @ApiResponses, y la configuración global debe habilitar el esquema de seguridad Bearer JWT para que cualquier evaluador pueda autenticarse desde /swagger-ui.html y probar todos los endpoints protegidos sin herramientas externas.
+
+
+3.4. Manejo y Gestión Global de Excepciones
+Implementar una clase centralizada anotada con @RestControllerAdvice que intercepte y transforme cualquier error en una respuesta JSON estandarizada con los campos: timestamp, status, error, message y path.
+
+
+Debe manejar explícitamente:
+Excepciones personalizadas de negocio (ej. ResourceNotFoundException -> 404, BusinessRuleException / WorkshopFullException / DuplicateEnrollmentException -> 409).
+
+
+Errores de validación de campos (MethodArgumentNotValidException originada por anotaciones como @NotBlank, @Email, @Min, @Future en los DTOs -> 400, detallando qué campo falló).
+
+
+Excepciones de seguridad (BadCredentialsException -> 401, AccessDeniedException -> 403).
+
+
+Cualquier excepción no controlada (Exception -> 500) evitando filtrar trazas internas (stack trace) al cliente.
+
+
+3.5. Spring Boot Security, JWT y Políticas CORS
+Seguridad Stateless: Configurar SecurityFilterChain deshabilitando CSRF (al tratarse de una API REST sin estado) y estableciendo SessionCreationPolicy.STATELESS.
+
+
+Filtro JWT: Implementar un filtro que herede de OncePerRequestFilter, extraiga el encabezado Authorization, valide la firma y expiración del token JWT, cargue los detalles del usuario y establezca la autenticación en el SecurityContextHolder.
+
+
+Control de acceso por rutas y roles: Permitir acceso público únicamente a POST /api/auth/login y a las rutas de documentación de Swagger (/v3/api-docs/**, /swagger-ui/**, /swagger-ui.html). Proteger el resto de rutas diferenciando explícitamente permisos entre ADMIN y USER.
+
+
+Políticas CORS: Configurar CorsConfigurationSource e integrarlo en http.cors(...) permitiendo explícitamente los orígenes locales desde donde se servirá el frontend (ej. http://localhost:5500, [http://127.0.0.1:5500](http://127.0.0.1:5500), http://localhost:3000), habilitando los métodos GET, POST, PUT, PATCH, DELETE, OPTIONS y las cabeceras Authorization y Content-Type.
+
+
+4. Especificación Técnica del Frontend (HTML, CSS y JS)
+El cliente web debe desarrollarse sin frameworks (HTML5, CSS3 y JavaScript ES6+) y organizarse limpiamente en archivos separados (index.html, styles.css, app.js / módulos JS):
+
+
+
+Vista de Inicio de Sesión: Formulario limpio que captura credenciales, consume POST /api/auth/login, almacena el JWT y los datos del usuario en localStorage y redirige a la vista principal. Si las credenciales fallan, muestra el mensaje de error exacto enviado por el backend.
+
+
+Navegación Dinámica por Rol: Una barra superior que muestre el nombre y rol del usuario autenticado, un botón para cerrar sesión (que limpia localStorage) y pestañas/secciones adaptadas al rol:
+Si es USER: Acceso al catálogo de talleres (con botón "Inscribirme" habilitado solo si hay cupos y no está inscrito) y a la sección "Mis Inscripciones" (con opción de cancelar asistencia).
+Si es ADMIN: Acceso al catálogo completo, modal o vista para ver los inscritos de cada taller, formulario para crear/editar talleres y un módulo exclusivo de Gestión de Usuarios para registrar nuevos participantes o administradores dentro de la plataforma.
+
+
+Manejo de Peticiones y Errores: Centralizar las llamadas fetch enviando siempre Content-Type: application/json y Authorization: Bearer <token>. Ante respuestas HTTP 401 o 403, limpiar sesión o alertar al usuario; ante errores 400 o 409, renderizar alertas visuales amigables con el message recibido del servidor.
+
+
+5. Gestión de Control de Versiones (Git y GitHub)
+El historial de desarrollo en GitHub constituye un criterio directo de calificación y auditoría técnica:
+
+
+
+Ramas individuales por desarrollador: Cada integrante del proyecto debe crear y trabajar sobre su propia rama nominativa o funcional (ej. feat/nombre-apellido o dev-nombre) a partir de main o develop. No se permite trabajar directamente sobre main.
+
+
+Visibilidad obligatoria en el repositorio remoto: Todas las ramas creadas por los desarrolladores deben ser subidas al repositorio remoto (git push -u origin <nombre-rama>) y permanecer visibles en GitHub al momento de la entrega, integrando los avances hacia la rama principal mediante Pull Requests.
+
+
+Trazabilidad de commits: El historial debe reflejar el progreso real y distribuido durante los días de desarrollo mediante commits atómicos y descriptivos (preferiblemente bajo convención feat:, fix:, refactor:, docs:). Subir todo el código fuente en uno o dos commits masivos al final invalidará la evaluación de este ítem.
+
+
+
+
+
+
+Resultado esperado
+
+Resultados Esperados y Entregables del Proyecto
+Al finalizar las horas de desarrollo, el equipo deberá entregar la URL del repositorio remoto en GitHub conteniendo el sistema funcional e integrado, cumpliendo estrictamente con la siguiente estructura de entregables y estándares de documentación:
+
+
+
+6.1. Entregables Técnicos Obligatorios
+Código Fuente del Backend (/backend o raíz del proyecto Maven/Gradle):
+Proyecto completo en Spring Boot con todas las capas implementadas (config, controller, dto, exception, model, repository, security, service).
+
+
+Archivo application.properties o application.yml parametrizado (sin credenciales sensibles expuestas en texto plano si se usan variables de entorno) y archivo application-example.properties con la plantilla de configuración para MySQL o PostgreSQL.
+
+
+Clase de inicialización (DataInitializer / CommandLineRunner) que garantice la creación automática del primer usuario ADMIN al arrancar el servidor.
+
+
+Código Fuente del Frontend (/frontend):
+Archivos estáticos desacoplados (index.html, styles.css y scripts .js) funcionales y listos para ejecutarse desde un servidor local (ej. Live Server), consumiendo todos los endpoints de la API REST y manejando correctamente el ciclo de vida del token JWT y los errores HTTP.
+
+
+Script o Esquema de Base de Datos (/database — Opcional/Recomendado):
+Archivo .sql de respaldo o diagrama entidad-relación (.png / .pdf) que evidencie la estructura relacional generada por JPA en MySQL o PostgreSQL (users, workshops, enrollments).
+
+
+Historial y Ramas en el Repositorio Remoto (GitHub):
+Rama principal (main o develop) con la versión estable y funcional del proyecto integrado.
+Ramas individuales de cada desarrollador publicadas y visibles en el repositorio remoto, acompañadas de sus respectivos Pull Requests y un historial de commits atómicos distribuidos durante las jornadas de trabajo.
+
+
+6.2. Documentación y Trazabilidad del Repositorio
+README.md (en la raíz del repositorio): Guía técnica completa que incluya:
+Descripción de la arquitectura del sistema y tecnologías empleadas.
+Instrucciones paso a paso para levantar la base de datos (MySQL/PostgreSQL), configurar variables de entorno, ejecutar el backend y abrir el frontend.
+Credenciales de acceso del usuario ADMIN inicial para realizar las pruebas de registro interno de nuevos usuarios.
+Enlace directo a la interfaz de Swagger UI (/swagger-ui.html) y listado resumido de los endpoints principales.
+Integrantes del equipo y nombre de la rama asignada a cada desarrollador en el repositorio remoto.
+
+
+Registro de Auditoría Técnica: Como parte de los estándares de calidad, mantenibilidad y trazabilidad exigidos en el desarrollo de software moderno para este proyecto, el repositorio debe incluir en su directorio raíz los archivos de documentación base debidamente diligenciados, asegurando que ante cualquier asistencia, generación de código, depuración o refactorización realizada mediante herramientas o agentes de inteligencia artificial durante el ciclo de vida del proyecto, se cree y mantenga actualizado el archivo AI_USAGE.md, dejando constancia cronológica de cada agente o modelo empleado, los prompts utilizados, los módulos o archivos intervenidos y las validaciones técnicas aplicadas por el equipo sobre dicho código.
+
+Rúbricas de evaluación
+
+
+Dominio y conocimiento del código
+
+10 Puntos
+
+13.0%
+
+Arquitectura Spring Boot, Inyección de Dependencias y Java Beans
+
+9 Puntos
+
+11.7%
+
+Persistencia y Gestión de Bases de Datos con JPA
+
+9 Puntos
+
+11.7%
+
+Diseño de API REST y Manejo de DTOs
+
+9 Puntos
+
+11.7%
+
+Documentación Interactiva de APIs mediante Swagger (OpenAPI)
+
+8 Puntos
+
+10.4%
+
+Manejo y Gestión Global de Excepciones
+
+8 Puntos
+
+10.4%
+
+Seguridad Spring Boot Security, JWT y Registro Interno
+
+9 Puntos
+
+11.7%
+
+Políticas CORS e Integración Frontend (HTML, CSS y JS)
+
+6 Puntos
+
+7.8%
+
+Control de Versiones (Git, Ramas Remotas) y Documentación del Repositorio
+
+9 Puntos
+
+11.7%

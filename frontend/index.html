@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CampusTech_mentorship</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+    <script type="module" src="./enrollments.js"></script>
+    <script type="module" src="./workshops-init.js"></script>
+</head>
+<body>
+    <main id="app">
+        <h1>CampusTech_mentorship</h1>
+
+        <section id="login-view" class="panel" aria-labelledby="login-title">
+            <h2 id="login-title">Iniciar sesión</h2>
+
+            <form id="login-form" method="post" novalidate>
+                <label for="email">Correo electrónico</label>
+                <input id="email" name="email" type="email" autocomplete="username" required>
+
+                <label for="password">Contraseña</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+                <p id="login-error" class="form-error" role="alert" hidden></p>
+                <button id="login-button" type="submit">Ingresar</button>
+            </form>
+        </section>
+
+        <section id="session-view" aria-labelledby="session-title" hidden>
+            <header class="panel session-header">
+                <div>
+                    <h2 id="session-title" tabindex="-1">Hola, <span id="session-name"></span></h2>
+                    <p id="session-role"></p>
+                </div>
+                <button id="logout-button" class="secondary-button" type="button">Cerrar sesión</button>
+            </header>
+
+            <nav id="role-navigation" class="section-navigation" aria-label="Secciones">
+                <ul>
+                    <li hidden><a href="#workshops">Catálogo de talleres</a></li>
+                    <li hidden><a href="#enrollments">Mis inscripciones</a></li>
+                    <li hidden><a href="#users">Gestión de usuarios</a></li>
+                </ul>
+            </nav>
+
+            <section id="workshops" class="panel module-panel" data-view-panel aria-labelledby="workshops-title" hidden>
+                <h3 id="workshops-title">Catálogo de talleres</h3>
+                <div id="workshops-content"></div>
+            </section>
+
+            <section id="enrollments" class="panel module-panel" data-view-panel aria-labelledby="enrollments-title" hidden>
+                <h3 id="enrollments-title">Mis inscripciones</h3>
+                <div id="enrollments-content"></div>
+            </section>
+
+            <section id="users" class="panel module-panel" data-view-panel aria-labelledby="users-title" hidden>
+                <h3 id="users-title">Gestión de usuarios</h3>
+                <div id="users-content">
+                    <h4 id="user-form-title">Crear usuario</h4>
+                    <form id="user-form" aria-labelledby="user-form-title" class="stacked-form" method="post" novalidate>
+                        <label for="user-name">Nombre completo</label>
+                        <input id="user-name" name="name" type="text" maxlength="120" autocomplete="off" required>
+
+                        <label for="user-email">Correo electrónico</label>
+                        <input id="user-email" name="email" type="email" maxlength="254" autocomplete="off" required>
+
+                        <label for="user-password">Contraseña inicial</label>
+                        <input id="user-password" name="password" type="password" minlength="8" maxlength="72"
+                               autocomplete="new-password" aria-describedby="user-password-hint" required>
+                        <p id="user-password-hint" class="field-hint">Entre 8 y 72 caracteres. La ñ y las letras con tilde cuentan como 2.</p>
+
+                        <label for="user-role">Rol</label>
+                        <select id="user-role" name="role" required>
+                            <option value="USER">Participante</option>
+                            <option value="ADMIN">Administrador</option>
+                        </select>
+
+                        <p id="user-error" class="form-error" role="alert" hidden></p>
+                        <p id="user-success" class="form-success" role="status" hidden></p>
+                        <button id="user-button" type="submit">Crear usuario</button>
+                    </form>
+                </div>
+            </section>
+        </section>
+
+    </main>
+</body>
+</html>
