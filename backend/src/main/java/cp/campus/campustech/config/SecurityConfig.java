@@ -63,6 +63,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/users").hasRole("ADMIN")
                         // EJERCICIO 2: listar usuarios, solo ADMIN.
                         .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
+                        // EJERCICIO 6: mi perfil, para cualquier rol. Va antes de /api/users/* (ejercicio 7).
+                        .requestMatchers(HttpMethod.GET, "/api/users/me").hasAnyRole("ADMIN", "USER")
                         // Enrollments (the most specific routes go first)
                         .requestMatchers(HttpMethod.GET, "/api/workshops/*/enrollments").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/workshops/*/enroll").hasRole("USER")

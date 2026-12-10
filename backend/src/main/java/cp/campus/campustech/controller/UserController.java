@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -30,6 +31,20 @@ public class UserController {
 
     public UserController(UserService userService) {
         this.userService = userService;
+    }
+
+    // EJERCICIO 6: mi perfil. GET /api/users/me, para ADMIN y USER.
+    // Spring llena Authentication con lo que dejó el filtro JWT; getName() es el correo del token.
+    @GetMapping("/me")
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @Operation(summary = "My profile", description = "Returns the account of the authenticated user.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Profile of the authenticated user"),
+            @ApiResponse(responseCode = "401", description = "Missing or invalid token",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    public ResponseEntity<UserResponse> me(Authentication authentication) {
+        return ResponseEntity.ok(userService.findByEmail(authentication.getName()));
     }
 
     // EJERCICIO 2: listar usuarios. GET /api/users, solo ADMIN (doble candado con SecurityConfig).
