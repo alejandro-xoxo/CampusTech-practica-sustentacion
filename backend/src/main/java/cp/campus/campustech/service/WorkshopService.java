@@ -1,5 +1,6 @@
 package cp.campus.campustech.service;
 
+import cp.campus.campustech.dto.WorkshopPageResponse;
 import cp.campus.campustech.dto.WorkshopRequest;
 import cp.campus.campustech.dto.WorkshopResponse;
 import cp.campus.campustech.exception.BusinessRuleException;
@@ -7,6 +8,9 @@ import cp.campus.campustech.model.Workshop;
 import cp.campus.campustech.model.WorkshopStatus;
 import cp.campus.campustech.repository.EnrollmentRepository;
 import cp.campus.campustech.repository.WorkshopRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,6 +44,24 @@ public class WorkshopService {
         }
 
         return workshops.stream().map(this::toResponse).toList();
+    }
+
+    // EJERCICIO 16: una página del catálogo, ordenada por fecha.
+    // findAll(Pageable) ya viene con JpaRepository: la base solo trae las filas de esa página.
+    public WorkshopPageResponse findPage(int page, int size) {
+        if (page < 0 || size < 1 || size > 50) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "page debe ser 0 o más y size debe estar entre 1 y 50.");
+        }
+        Page<Workshop> result = workshopRepository.findAll(
+                PageRequest.of(page, size, Sort.by("scheduledAt").ascending()));
+        return new WorkshopPageResponse(
+                result.getContent().stream().map(this::toResponse).toList(),
+                result.getNumber(),
+                result.getSize(),
+                result.getTotalElements(),
+                result.getTotalPages()
+        );
     }
 
     public WorkshopResponse findById(Long id) {

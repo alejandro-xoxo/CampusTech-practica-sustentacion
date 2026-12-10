@@ -1,5 +1,6 @@
 package cp.campus.campustech.controller;
 
+import cp.campus.campustech.dto.WorkshopPageResponse;
 import cp.campus.campustech.dto.WorkshopRequest;
 import cp.campus.campustech.dto.WorkshopResponse;
 import cp.campus.campustech.dto.WorkshopStatusRequest;
@@ -42,6 +43,23 @@ public class WorkshopController {
             @RequestParam(required = false) WorkshopStatus status,
             @RequestParam(required = false) String category) {
         return ResponseEntity.ok(workshopService.findAll(status, category));
+    }
+
+    // EJERCICIO 16: catálogo por páginas. GET /api/workshops/page?page=0&size=5
+    // Spring prefiere la ruta fija /page antes que /{id}.
+    // El permiso ya existe en SecurityConfig: GET /api/workshops/* es para ADMIN y USER.
+    @GetMapping("/page")
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @Operation(summary = "List workshops by page",
+            description = "Returns one page of the catalog, ordered by date. The first page is 0.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "One page of workshops"),
+            @ApiResponse(responseCode = "400", description = "Invalid page or size"),
+            @ApiResponse(responseCode = "401", description = "Unauthenticated")
+    })
+    public ResponseEntity<WorkshopPageResponse> findPage(@RequestParam(defaultValue = "0") int page,
+                                                         @RequestParam(defaultValue = "5") int size) {
+        return ResponseEntity.ok(workshopService.findPage(page, size));
     }
 
     @GetMapping("/{id}")
