@@ -73,6 +73,18 @@ public class WorkshopController {
         return ResponseEntity.ok(workshopService.findUpcoming());
     }
 
+    // EJERCICIO 8: talleres con cupo. GET /api/workshops/available, ADMIN y USER.
+    @GetMapping("/available")
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @Operation(summary = "Workshops with seats", description = "Scheduled workshops that still have free seats.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Workshops with seats"),
+            @ApiResponse(responseCode = "401", description = "Unauthenticated")
+    })
+    public ResponseEntity<List<WorkshopResponse>> available() {
+        return ResponseEntity.ok(workshopService.findWithSeats());
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
     @Operation(summary = "Get workshop by ID",
