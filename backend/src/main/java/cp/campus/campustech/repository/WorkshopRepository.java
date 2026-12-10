@@ -34,6 +34,9 @@ public interface WorkshopRepository extends JpaRepository<Workshop, Long> {
     // EJERCICIO 11: existsBy devuelve true o false sin traer el taller.
     boolean existsByTitleIgnoreCaseAndScheduledAt(String title, LocalDateTime scheduledAt);
 
+    // EJERCICIO 12: Between incluye las dos fechas.
+    List<Workshop> findByScheduledAtBetweenOrderByScheduledAtAsc(LocalDateTime from, LocalDateTime to);
+
     // EJERCICIO 3: próximos talleres. After = fecha mayor que; OrderBy...Asc = del más cercano al más lejano.
     List<Workshop> findByStatusAndScheduledAtAfterOrderByScheduledAtAsc(WorkshopStatus status, LocalDateTime date);
 }

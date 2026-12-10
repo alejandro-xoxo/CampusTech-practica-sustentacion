@@ -87,6 +87,19 @@ public class WorkshopService {
         );
     }
 
+    // EJERCICIO 12: talleres entre dos fechas. Si el rango está al revés, 400.
+    // El manejador de errores responde 400 con su mensaje general de datos inválidos.
+    public List<WorkshopResponse> findBetween(LocalDateTime from, LocalDateTime to) {
+        if (from.isAfter(to)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "La fecha inicial debe ser anterior a la final.");
+        }
+        return workshopRepository.findByScheduledAtBetweenOrderByScheduledAtAsc(from, to)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     public WorkshopResponse findById(Long id) {
         Workshop workshop = workshopRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
