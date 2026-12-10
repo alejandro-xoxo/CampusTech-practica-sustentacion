@@ -3,6 +3,7 @@ package cp.campus.campustech.service;
 import cp.campus.campustech.dto.CreateUserRequest;
 import cp.campus.campustech.dto.UserResponse;
 import cp.campus.campustech.exception.BusinessRuleException;
+import cp.campus.campustech.exception.ResourceNotFoundException;
 import cp.campus.campustech.model.User;
 import cp.campus.campustech.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -29,6 +30,14 @@ public class UserService {
      */
     public static String normalizeEmail(String email) {
         return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    // EJERCICIO 7: ver un usuario por id. Si no existe, 404.
+    @Transactional(readOnly = true)
+    public UserResponse findById(Long id) {
+        return userRepository.findById(id)
+                .map(UserResponse::from)
+                .orElseThrow(() -> new ResourceNotFoundException("El usuario solicitado no existe."));
     }
 
     @Transactional
