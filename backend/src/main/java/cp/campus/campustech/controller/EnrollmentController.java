@@ -55,7 +55,9 @@ public class EnrollmentController {
             @ApiResponse(responseCode = "401", description = "Missing or invalid token"),
             @ApiResponse(responseCode = "403", description = "Only users with the USER role can cancel"),
             @ApiResponse(responseCode = "404", description = "Workshop or enrollment not found"),
-            @ApiResponse(responseCode = "409", description = "Workshop is no longer PROGRAMADO")
+            // EJERCICIO 13
+            @ApiResponse(responseCode = "409",
+                    description = "Workshop is no longer PROGRAMADO or starts in less than 24 hours")
     })
     public ResponseEntity<Void> cancel(@PathVariable Long workshopId, Authentication authentication) {
         enrollmentService.cancel(authentication.getName(), workshopId);
